@@ -28,3 +28,6 @@ jobs:
           file: ./Dockerfile
           push: false
           tags: bitha-bakery:latest
+permissions:
+  id-token: write
+  contents: read
