@@ -9,6 +9,10 @@ on:
     branches:
       - main
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   docker-build:
     name: Build Docker Image
@@ -28,6 +32,31 @@ jobs:
           file: ./Dockerfile
           push: false
           tags: bitha-bakery:latest
-permissions:
-  id-token: write
-  contents: read
+  deploy:
+    name: Deploy to EC2
+    needs: docker-build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Connect to AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy application
+        run: |
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "i-085fee2ff24688e88" \
+            --document-name "AWS-RunShellScript" \
+            --parameters '{"commands":["cd /home/ec2-user/Bitha-Bakery---Docker && git pull origin main && docker compose up -d --build && docker compose ps"]}' \
+            --query "Command.CommandId" \
+            --output text)
+
+          aws ssm wait command-executed \
+            --command-id "$COMMAND_ID" \
+            --instance-id "i-085fee2ff24688e88"
+
+          echo "Deployment completed successfully."
+
