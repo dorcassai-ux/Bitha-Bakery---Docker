@@ -39,6 +39,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check GitHub OIDC identity
+        uses: github/actions-oidc-debugger@v1
+        
       - name: Connect to AWS
         uses: aws-actions/configure-aws-credentials@v4
         with:
