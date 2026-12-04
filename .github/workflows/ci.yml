@@ -39,8 +39,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check GitHub OIDC identity
-        uses: github/actions-oidc-debugger@v1
+      - name: Check repository and branch
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF"
+          echo "Event: $GITHUB_EVENT_NAME"
         
       - name: Connect to AWS
         uses: aws-actions/configure-aws-credentials@v4
