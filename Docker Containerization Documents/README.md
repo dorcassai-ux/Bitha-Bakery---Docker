@@ -57,4 +57,4 @@ Requirements: Docker Desktop.
 ![Dockerfile](screenshots/01-dockerfile.png)
 
 ## Documentation
-Full write-up with all screenshots: [docs/Docker_Containerization_Documentation.docx](docs/Docker_Containerization_Documentation.docx)
+Full write-up with all screenshots: [docs/Docker_Containerization_Documentation.pdf](docs/Docker_Containerization_Documentation.pdf)
