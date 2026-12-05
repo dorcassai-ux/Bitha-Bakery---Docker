@@ -1,3 +1,4 @@
+
 name: BITHA Bakery CI
 
 on:
@@ -31,7 +32,6 @@ jobs:
           file: ./Dockerfile
           push: false
           tags: bitha-bakery:latest
-
   deploy:
     name: Deploy to EC2
     needs: docker-build
@@ -44,8 +44,24 @@ jobs:
           echo "Repository: $GITHUB_REPOSITORY"
           echo "Branch: $GITHUB_REF"
           echo "Event: $GITHUB_EVENT_NAME"
+        
+      - name: Connect to AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Show OIDC subject
+      - name: Deploy application
         run: |
-          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "i-085fee2ff24688e88" \
+            --document-name "AWS-RunShellScript" \
+            --parameters '{"commands":["cd /home/ec2-user/Bitha-Bakery---Docker && git pull origin main && docker compose up -d --build && docker compose ps"]}' \
+            --query "Command.CommandId" \
+            --output text)
+
+          aws ssm wait command-executed \
+            --command-id "$COMMAND_ID" \
+            --instance-id "i-085fee2ff24688e88"
+
+          echo "Deployment completed successfully."
