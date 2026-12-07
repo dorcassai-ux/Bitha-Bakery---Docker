@@ -82,4 +82,4 @@ git check-ignore .env                     # .env is ignored
 
 ## Documentation
 
-Full write-up with all screenshots: [`BITHA_Bakery_Module_05_DevOps_CICD_Monitoring_Documentation.docx`](BITHA_Bakery_Module_05_DevOps_CICD_Monitoring_Documentation.docx)
+Full write-up with all screenshots: [`BITHA_Bakery_Module_05_DevOps_CICD_Monitoring_Documentation.pdf`](BITHA_Bakery_Module_05_DevOps_CICD_Monitoring_Documentation.pdf)
